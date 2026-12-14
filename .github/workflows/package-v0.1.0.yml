@@ -1,0 +1,51 @@
+name: Package mdpathlens v0.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/package-v0.1.0.yml']
+permissions: {}
+jobs:
+  release:
+    if: github.repository == 'yianboss/mdpathlens' && github.event.before == '454de6a8eca43b1cb30929c82ffc5c7731a0b766'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      SOURCE: 454de6a8eca43b1cb30929c82ffc5c7731a0b766
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Pack the tested commit without running package scripts
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "ba88579e08393bac342237c8e08fe536e39a1268"
+          npm pack --ignore-scripts
+          sha256sum mdpathlens-0.1.0.tgz > SHA256SUMS
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Find broken local Markdown links and see which pages point to a file or heading before you rename it. The scanner runs offline and leaves files untouched.
+
+          - Check paths, images, reference links, heading anchors and case differences.
+          - Trace links to a specific file or heading with `--backlinks`.
+          - Export line numbers, issue codes and suggested fixes with `--json`.
+
+          ## Try it
+
+          Download `mdpathlens-0.1.0.tgz` into an empty directory. From that directory, run these commands with Node.js 20 or newer and npm. Replace `../my-project` with the folder you want to scan.
+
+          ```sh
+          npm install --ignore-scripts ./mdpathlens-0.1.0.tgz
+          npx --no-install mdpathlens --root ../my-project
+          ```
+
+          [English guide](https://github.com/yianboss/mdpathlens/blob/v0.1.0/README.md) · [中文说明](https://github.com/yianboss/mdpathlens/blob/v0.1.0/README.zh-CN.md)
+          NOTES
+      - name: Publish the archive and checksum to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 mdpathlens-0.1.0.tgz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE" \
+            --title "mdpathlens v0.1.0" --notes-file "$RUNNER_TEMP/notes.md"
