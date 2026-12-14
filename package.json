@@ -1,0 +1,36 @@
+{
+  "name": "mdpathlens",
+  "version": "0.1.0",
+  "description": "Check local Markdown links and trace backlinks before moving files or headings.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mdpathlens": "./mdpathlens.mjs"
+  },
+  "files": [
+    "mdpathlens.mjs",
+    "check.mjs",
+    "markdown.mjs",
+    "README.zh-CN.md",
+    "CONTRIBUTING.md",
+    "check.test.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node mdpathlens.mjs"
+  },
+  "dependencies": {
+    "github-slugger": "^2.0.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-string": "^4.0.0",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "parse5": "^7.3.0",
+    "unist-util-visit": "^5.2.0"
+  }
+}
